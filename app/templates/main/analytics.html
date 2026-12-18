@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Analytics — House Price Predictor{% endblock %}
+{% block page_title %}📈 Analytics{% endblock %}
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+{% if not by_furnishing %}
+<div class="section-card">
+    <div class="empty-state">
+        <div class="empty-icon">📈</div>
+        <p>No data yet. <a href="{{ url_for('main.predict') }}">Make a few predictions to see your analytics!</a></p>
+    </div>
+</div>
+{% else %}
+
+<div class="chart-grid">
+    <!-- Chart 1: By Furnishing -->
+    <div class="chart-card">
+        <h3 class="chart-title">🛋️ Predictions by Furnishing</h3>
+        <div class="chart-wrap"><canvas id="furnishingChart"></canvas></div>
+    </div>
+    <!-- Chart 2: Avg Price by Bedrooms -->
+    <div class="chart-card">
+        <h3 class="chart-title">🛏️ Avg Price by Bedrooms</h3>
+        <div class="chart-wrap"><canvas id="bedroomsChart"></canvas></div>
+    </div>
+    <!-- Chart 3: Over Time -->
+    <div class="chart-card chart-wide">
+        <h3 class="chart-title">📅 Predictions Over Last 30 Days</h3>
+        <div class="chart-wrap"><canvas id="timeChart"></canvas></div>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ORANGE   = '#ff8c42';
+const GREEN    = '#5cb85c';
+const BLUE     = '#4ea8de';
+const PURPLE   = '#a97bbe';
+const YELLOW   = '#f7c948';
+const BG_CARD  = 'rgba(253,246,238,0.8)';
+
+const chartDefaults = {
+    plugins: { legend: { labels: { font: { family: 'Nunito', weight: '700' } } } },
+    scales:  { x: { ticks: { font: { family: 'Nunito', weight: '600' } } },
+               y: { ticks: { font: { family: 'Nunito', weight: '600' } } } }
+};
+
+// ── Furnishing Chart ─────────────────────────────────────────────
+const furnData = {{ by_furnishing | tojson }};
+if (furnData.length) {
+    new Chart(document.getElementById('furnishingChart'), {
+        type: 'bar',
+        data: {
+            labels: furnData.map(d => d[0].replace('-', ' ').toUpperCase()),
+            datasets: [{
+                label: 'Predictions',
+                data: furnData.map(d => d[1]),
+                backgroundColor: [ORANGE, GREEN, BLUE],
+                borderRadius: 10,
+                borderSkipped: false,
+            }]
+        },
+        options: { ...chartDefaults, plugins: { ...chartDefaults.plugins, title: { display: false } } }
+    });
+}
+
+// ── Bedrooms Chart ────────────────────────────────────────────────
+const bedData = {{ by_bedrooms | tojson }};
+if (bedData.length) {
+    new Chart(document.getElementById('bedroomsChart'), {
+        type: 'bar',
+        data: {
+            labels: bedData.map(d => d[0] + ' BHK'),
+            datasets: [{
+                label: 'Avg Price (₹)',
+                data: bedData.map(d => Math.round(d[1])),
+                backgroundColor: PURPLE,
+                borderRadius: 10,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            ...chartDefaults,
+            plugins: {
+                ...chartDefaults.plugins,
+                tooltip: {
+                    callbacks: {
+                        label: ctx => {
+                            const v = ctx.raw;
+                            if (v >= 1e7) return '₹' + (v/1e7).toFixed(2) + ' Cr';
+                            if (v >= 1e5) return '₹' + (v/1e5).toFixed(2) + ' L';
+                            return '₹' + v.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// ── Time Chart ────────────────────────────────────────────────────
+const timeData = {{ by_date | tojson }};
+if (timeData.length) {
+    new Chart(document.getElementById('timeChart'), {
+        type: 'line',
+        data: {
+            labels: timeData.map(d => d[0]),
+            datasets: [{
+                label: 'Predictions',
+                data: timeData.map(d => d[1]),
+                borderColor: ORANGE,
+                backgroundColor: 'rgba(255,140,66,0.15)',
+                borderWidth: 3,
+                pointBackgroundColor: ORANGE,
+                pointRadius: 5,
+                tension: 0.4,
+                fill: true,
+            }]
+        },
+        options: chartDefaults
+    });
+}
+</script>
+{% endblock %}

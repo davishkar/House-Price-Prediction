@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — House Price Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+<body>
+<div class="auth-bg">
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+</div>
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-logo">🏡</div>
+        <h1>Welcome Back</h1>
+        <p class="auth-sub">Log in to continue predicting house prices</p>
+
+        {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}{% for cat, msg in messages %}
+        <div class="auth-alert auth-{{ cat }}">{{ msg }}</div>
+        {% endfor %}{% endif %}{% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="auth-field">
+                <label for="email">📧 Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required autofocus>
+            </div>
+            <div class="auth-field">
+                <label for="password">🔐 Password</label>
+                <input type="password" id="password" name="password" placeholder="••••••••" required>
+            </div>
+            <div class="auth-remember">
+                <label><input type="checkbox" name="remember"> Remember me</label>
+            </div>
+            <button type="submit" class="auth-btn">Log In →</button>
+        </form>
+
+        <p class="auth-switch">
+            Don't have an account? <a href="{{ url_for('auth.register') }}">Register here</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

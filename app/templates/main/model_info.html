@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Model Info — House Price Predictor{% endblock %}
+{% block page_title %}🤖 Model Information{% endblock %}
+
+{% block content %}
+<div class="info-grid">
+    <div class="section-card info-hero">
+        <div class="info-icon">🤖</div>
+        <h2>Linear Regression</h2>
+        <p>A supervised machine learning algorithm that models the relationship between a dependent variable (price) and multiple independent variables (house features) using a linear equation.</p>
+    </div>
+
+    <div class="section-card">
+        <h3 class="section-title-h2">📊 Model Performance</h3>
+        <div class="metric-grid">
+            <div class="metric-card metric-green">
+                <div class="metric-val">65%</div>
+                <div class="metric-label">R² Score</div>
+            </div>
+            <div class="metric-card metric-orange">
+                <div class="metric-val">₹9.7 L</div>
+                <div class="metric-label">MAE</div>
+            </div>
+            <div class="metric-card metric-blue">
+                <div class="metric-val">545</div>
+                <div class="metric-label">Training Samples</div>
+            </div>
+            <div class="metric-card metric-purple">
+                <div class="metric-val">13</div>
+                <div class="metric-label">Features</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <h3 class="section-title-h2">🗂️ Dataset</h3>
+        <ul class="info-list">
+            <li><strong>Source:</strong> Kaggle — House Sales Prediction</li>
+            <li><strong>Records:</strong> 545 house listings</li>
+            <li><strong>Train/Test Split:</strong> 80% / 20%</li>
+            <li><strong>Target Variable:</strong> Price (₹)</li>
+        </ul>
+    </div>
+
+    <div class="section-card">
+        <h3 class="section-title-h2">🔧 Features Used</h3>
+        <div class="feature-tag-grid">
+            {% for f, t in [('area','Numeric'),('bedrooms','Numeric'),('bathrooms','Numeric'),
+                           ('stories','Numeric'),('parking','Numeric'),
+                           ('mainroad','Binary'),('guestroom','Binary'),('basement','Binary'),
+                           ('hotwaterheating','Binary'),('airconditioning','Binary'),('prefarea','Binary'),
+                           ('furnishingstatus','Categorical')] %}
+            <div class="feature-tag feature-{{ t.lower() }}">
+                <span class="ftag-name">{{ f }}</span>
+                <span class="ftag-type">{{ t }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="section-card">
+        <h3 class="section-title-h2">⚙️ Pipeline</h3>
+        <div class="pipeline-steps">
+            <div class="pipe-step">
+                <span class="pipe-num">1</span>
+                <div><strong>StandardScaler</strong> — Numeric features</div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <span class="pipe-num">2</span>
+                <div><strong>OrdinalEncoder</strong> — yes/no features</div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <span class="pipe-num">3</span>
+                <div><strong>OneHotEncoder</strong> — furnishingstatus</div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step">
+                <span class="pipe-num">4</span>
+                <div><strong>LinearRegression</strong> — Prediction</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

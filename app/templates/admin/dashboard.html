@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}🛡️ Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-icon">🔮</div>
+        <div class="stat-value">{{ total_predictions }}</div>
+        <div class="stat-label">Total Predictions</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ today_preds }}</div>
+        <div class="stat-label">Today's Predictions</div>
+    </div>
+</div>
+
+<div class="section-card">
+    <h2 class="section-title-h2">👥 User Management</h2>
+    <div class="recent-table-wrap">
+        <table class="skeu-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Predictions</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in user_stats %}
+                <tr>
+                    <td class="row-num">{{ loop.index }}</td>
+                    <td>
+                        {% set hue = (u.id * 47) % 360 %}
+                        <div class="user-row">
+                            <div class="mini-avatar" style="background:hsl({{ hue }},65%,55%)">
+                                {{ u.username[0].upper() }}
+                            </div>
+                            <strong>{{ u.username }}</strong>
+                        </div>
+                    </td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="role-badge role-{{ u.role }}">{{ u.role | upper }}</span></td>
+                    <td>{{ u.pred_count }}</td>
+                    <td>{{ u.created_at | dateformat }}</td>
+                    <td>
+                        <div class="action-btns">
+                            {% if u.id != current_user.id %}
+                            <a href="{{ url_for('admin.toggle_admin', user_id=u.id) }}"
+                               class="action-btn btn-toggle"
+                               title="Toggle Admin">
+                               {% if u.role == 'admin' %}👤{% else %}🛡️{% endif %}
+                            </a>
+                            <a href="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                               class="action-btn btn-delete"
+                               onclick="return confirm('Delete user {{ u.username }}?')"
+                               title="Delete User">🗑️</a>
+                            {% else %}
+                            <span class="you-badge">You</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

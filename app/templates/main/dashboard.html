@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — House Price Predictor{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dash-hero">
+    <div class="dash-greeting">
+        <span class="greeting-wave">👋</span>
+        Welcome back, <strong>{{ current_user.username }}</strong>!
+    </div>
+    <a href="{{ url_for('main.predict') }}" class="hero-predict-btn">
+        🔮 New Prediction
+    </a>
+</div>
+
+<!-- Stat Cards -->
+<div class="stat-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-icon">🔮</div>
+        <div class="stat-value">{{ total }}</div>
+        <div class="stat-label">Total Predictions</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">{{ avg_price | inr }}</div>
+        <div class="stat-label">Average Price</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-icon">❤️</div>
+        <div class="stat-value">{{ saved }}</div>
+        <div class="stat-label">Saved Properties</div>
+    </div>
+    <div class="stat-card stat-purple">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value">{{ current_user.created_at | dateformat }}</div>
+        <div class="stat-label">Member Since</div>
+    </div>
+</div>
+
+<!-- Recent Predictions -->
+<div class="section-card">
+    <div class="section-header-row">
+        <h2 class="section-title-h2">🕘 Recent Predictions</h2>
+        <a href="{{ url_for('main.history') }}" class="view-all-link">View All →</a>
+    </div>
+    {% if recent %}
+    <div class="recent-table-wrap">
+        <table class="skeu-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Area</th>
+                    <th>Beds</th>
+                    <th>Baths</th>
+                    <th>Furnishing</th>
+                    <th>Predicted Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in recent %}
+                <tr>
+                    <td>{{ p.created_at | dateformat('%d %b %Y') }}</td>
+                    <td>{{ p.area | int }} sq ft</td>
+                    <td>{{ p.bedrooms }}</td>
+                    <td>{{ p.bathrooms }}</td>
+                    <td><span class="badge badge-{{ p.furnishingstatus.split('-')[0] }}">{{ p.furnishingstatus | title }}</span></td>
+                    <td class="price-cell">{{ p.predicted_price | inr }}</td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{{ url_for('main.toggle_save', pred_id=p.id) }}"
+                               class="action-btn {% if p.is_saved %}btn-saved{% else %}btn-save{% endif %}"
+                               title="{% if p.is_saved %}Unsave{% else %}Save{% endif %}">
+                                {% if p.is_saved %}❤️{% else %}🤍{% endif %}
+                            </a>
+                            <a href="{{ url_for('main.download_report', pred_id=p.id) }}"
+                               class="action-btn btn-pdf" title="Download PDF">📄</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🔮</div>
+        <p>No predictions yet. <a href="{{ url_for('main.predict') }}">Make your first one!</a></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

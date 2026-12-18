@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}House Price Predictor{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="app-body">
+
+<!-- ───── SIDEBAR ───── -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <span class="logo-icon">🏡</span>
+        <span class="logo-text">HousePred</span>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('main.dashboard') }}"
+           class="nav-item {% if request.endpoint == 'main.dashboard' %}active{% endif %}">
+            <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+        </a>
+        <a href="{{ url_for('main.predict') }}"
+           class="nav-item {% if request.endpoint == 'main.predict' %}active{% endif %}">
+            <span class="nav-icon">🔮</span><span class="nav-label">Predict</span>
+        </a>
+        <a href="{{ url_for('main.history') }}"
+           class="nav-item {% if request.endpoint == 'main.history' %}active{% endif %}">
+            <span class="nav-icon">🕘</span><span class="nav-label">History</span>
+        </a>
+        <a href="{{ url_for('main.analytics') }}"
+           class="nav-item {% if request.endpoint == 'main.analytics' %}active{% endif %}">
+            <span class="nav-icon">📈</span><span class="nav-label">Analytics</span>
+        </a>
+        <a href="{{ url_for('main.model_info') }}"
+           class="nav-item {% if request.endpoint == 'main.model_info' %}active{% endif %}">
+            <span class="nav-icon">🤖</span><span class="nav-label">Model Info</span>
+        </a>
+        {% if current_user.role == 'admin' %}
+        <div class="nav-divider"></div>
+        <a href="{{ url_for('admin.dashboard') }}"
+           class="nav-item {% if 'admin' in request.endpoint %}active{% endif %}">
+            <span class="nav-icon">🛡️</span><span class="nav-label">Admin Panel</span>
+        </a>
+        {% endif %}
+    </nav>
+
+    <div class="sidebar-user">
+        {% if current_user.is_authenticated %}
+        {% set hue = (current_user.id * 47) % 360 %}
+        <a href="{{ url_for('main.profile') }}" class="user-avatar-link">
+            <div class="user-avatar" style="background:hsl({{ hue }},65%,55%)">
+                {{ current_user.username[0].upper() }}
+            </div>
+        </a>
+        <div class="user-info">
+            <div class="user-name">{{ current_user.username }}</div>
+            <div class="user-role">{{ current_user.role }}</div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Logout">
+            <span>⏏</span>
+        </a>
+        {% endif %}
+    </div>
+</aside>
+
+<!-- ───── MAIN CONTENT ───── -->
+<div class="main-content">
+    <!-- Top bar -->
+    <header class="topbar">
+        <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle menu">☰</button>
+        <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+        <div class="topbar-right">
+            {% if current_user.is_authenticated %}
+            {% set hue = (current_user.id * 47) % 360 %}
+            <a href="{{ url_for('main.profile') }}" class="topbar-avatar"
+               style="background:hsl({{ hue }},65%,55%)">
+                {{ current_user.username[0].upper() }}
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=True) %}
+    {% if messages %}
+    <div class="flash-stack">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button onclick="this.parentElement.remove()" class="flash-close">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Page Content -->
+    <div class="page-content">
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+// Auto-dismiss flash messages after 4s
+setTimeout(() => {
+    document.querySelectorAll('.flash').forEach(el => el.remove());
+}, 4000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

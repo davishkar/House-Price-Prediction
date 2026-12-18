@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Predict — House Price Predictor{% endblock %}
+{% block page_title %}🔮 Price Prediction{% endblock %}
+
+{% block content %}
+
+{% if prediction %}
+<div class="result-clay success-clay">
+    <div class="result-inner">
+        <div class="coin-icon">💰</div>
+        <p class="result-label">Estimated Market Value</p>
+        <div class="result-price">{{ prediction.price | inr }}</div>
+        <p class="result-sub">Linear Regression · Kaggle Housing Dataset</p>
+        <div class="result-actions">
+            <a href="{{ url_for('main.download_report', pred_id=prediction.id) }}"
+               class="result-action-btn btn-pdf">📄 Download PDF Report</a>
+            <a href="{{ url_for('main.toggle_save', pred_id=prediction.id) }}"
+               class="result-action-btn btn-save">❤️ Save Prediction</a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="form-board">
+    <form id="predict-form" method="POST">
+
+        <!-- Size & Structure -->
+        <div class="section-header">
+            <div class="section-dot dot-orange"></div>
+            <h2>📐 Size &amp; Structure</h2>
+        </div>
+        <div class="input-grid">
+            <div class="clay-field">
+                <label>Area <span class="field-unit">(sq ft)</span></label>
+                <div class="skeu-input-wrap">
+                    <input type="number" name="area" value="{{ form_data.get('area', 5000) }}" min="500" max="25000" step="50" required>
+                </div>
+            </div>
+            <div class="clay-field">
+                <label>🛏️ Bedrooms</label>
+                <div class="skeu-input-wrap">
+                    <input type="number" name="bedrooms" value="{{ form_data.get('bedrooms', 3) }}" min="1" max="10" required>
+                </div>
+            </div>
+            <div class="clay-field">
+                <label>🚿 Bathrooms</label>
+                <div class="skeu-input-wrap">
+                    <input type="number" name="bathrooms" value="{{ form_data.get('bathrooms', 1) }}" min="1" max="6" required>
+                </div>
+            </div>
+            <div class="clay-field">
+                <label>🏗️ Stories</label>
+                <div class="skeu-input-wrap">
+                    <input type="number" name="stories" value="{{ form_data.get('stories', 1) }}" min="1" max="4" required>
+                </div>
+            </div>
+            <div class="clay-field">
+                <label>🚗 Parking</label>
+                <div class="skeu-input-wrap">
+                    <input type="number" name="parking" value="{{ form_data.get('parking', 0) }}" min="0" max="5" required>
+                </div>
+            </div>
+            <div class="clay-field">
+                <label>🛋️ Furnishing</label>
+                <div class="skeu-input-wrap skeu-select-wrap">
+                    <select name="furnishingstatus">
+                        <option value="unfurnished"   {% if form_data.get('furnishingstatus','unfurnished') == 'unfurnished' %}selected{% endif %}>Unfurnished</option>
+                        <option value="semi-furnished" {% if form_data.get('furnishingstatus') == 'semi-furnished' %}selected{% endif %}>Semi-Furnished</option>
+                        <option value="furnished"      {% if form_data.get('furnishingstatus') == 'furnished' %}selected{% endif %}>Furnished</option>
+                    </select>
+                    <span class="select-arrow">▾</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Amenities -->
+        <div class="section-header" style="margin-top:1.8rem">
+            <div class="section-dot dot-green"></div>
+            <h2>✨ Amenities &amp; Location</h2>
+        </div>
+        <div class="toggle-grid">
+            {% set toggles = [
+                ('mainroad','🛣️','Main Road'),
+                ('guestroom','🛏️','Guest Room'),
+                ('basement','⬇️','Basement'),
+                ('hotwaterheating','🔥','Hot Water'),
+                ('airconditioning','❄️','Air Conditioning'),
+                ('prefarea','⭐','Preferred Area')
+            ] %}
+            {% for name, icon, label in toggles %}
+            <label class="clay-toggle-item">
+                <input type="hidden" name="{{ name }}" value="no">
+                <input type="checkbox" name="{{ name }}" value="yes"
+                    {% if form_data.get(name) == 'yes' %}checked{% endif %}>
+                <div class="clay-toggle-face">
+                    <span class="tf-icon">{{ icon }}</span>
+                    <span class="tf-label">{{ label }}</span>
+                    <div class="skeu-switch"><div class="skeu-knob"></div></div>
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <button type="submit" id="submit-btn" class="clay-btn">
+            <span class="clay-btn-inner">
+                <span class="btn-icon">✨</span>
+                <span class="btn-text">Predict Price</span>
+            </span>
+        </button>
+    </form>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const form = document.getElementById('predict-form');
+const btn  = document.getElementById('submit-btn');
+if (form) {
+    form.addEventListener('submit', () => {
+        btn.classList.add('pressed');
+        btn.querySelector('.btn-text').textContent = 'Calculating…';
+    });
+}
+const result = document.querySelector('.result-clay');
+if (result) result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+</script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}History — House Price Predictor{% endblock %}
+{% block page_title %}🕘 Prediction History{% endblock %}
+
+{% block content %}
+
+<div class="history-controls">
+    <div class="filter-btns">
+        <a href="{{ url_for('main.history') }}"
+           class="filter-btn {% if not filter_saved %}active{% endif %}">All</a>
+        <a href="{{ url_for('main.history', saved=1) }}"
+           class="filter-btn {% if filter_saved == '1' %}active{% endif %}">❤️ Saved</a>
+    </div>
+    <a href="{{ url_for('main.clear_history') }}"
+       class="danger-btn"
+       onclick="return confirm('Clear all predictions? This cannot be undone.')">
+        🗑️ Clear History
+    </a>
+</div>
+
+<div class="section-card">
+    {% if predictions.items %}
+    <div class="recent-table-wrap">
+        <table class="skeu-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date</th>
+                    <th>Area</th>
+                    <th>Beds</th>
+                    <th>Baths</th>
+                    <th>A/C</th>
+                    <th>Furnishing</th>
+                    <th>Predicted Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in predictions.items %}
+                <tr>
+                    <td class="row-num">{{ loop.index + (predictions.page - 1) * 10 }}</td>
+                    <td>{{ p.created_at | dateformat('%d %b %Y') }}</td>
+                    <td>{{ p.area | int }} sq ft</td>
+                    <td>{{ p.bedrooms }}</td>
+                    <td>{{ p.bathrooms }}</td>
+                    <td>{% if p.airconditioning == 'yes' %}✅{% else %}❌{% endif %}</td>
+                    <td><span class="badge badge-{{ p.furnishingstatus.split('-')[0] }}">{{ p.furnishingstatus | title }}</span></td>
+                    <td class="price-cell">{{ p.predicted_price | inr }}</td>
+                    <td>
+                        <div class="action-btns">
+                            <a href="{{ url_for('main.toggle_save', pred_id=p.id) }}"
+                               class="action-btn {% if p.is_saved %}btn-saved{% else %}btn-save{% endif %}"
+                               title="{% if p.is_saved %}Unsave{% else %}Save{% endif %}">
+                                {% if p.is_saved %}❤️{% else %}🤍{% endif %}
+                            </a>
+                            <a href="{{ url_for('main.download_report', pred_id=p.id) }}"
+                               class="action-btn btn-pdf" title="Download PDF">📄</a>
+                            <a href="{{ url_for('main.delete_prediction', pred_id=p.id) }}"
+                               class="action-btn btn-delete" title="Delete"
+                               onclick="return confirm('Delete this prediction?')">🗑️</a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if predictions.pages > 1 %}
+    <div class="pagination">
+        {% if predictions.has_prev %}
+        <a href="{{ url_for('main.history', page=predictions.prev_num, saved=filter_saved) }}" class="page-btn">← Prev</a>
+        {% endif %}
+        <span class="page-info">Page {{ predictions.page }} of {{ predictions.pages }}</span>
+        {% if predictions.has_next %}
+        <a href="{{ url_for('main.history', page=predictions.next_num, saved=filter_saved) }}" class="page-btn">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🕘</div>
+        <p>No predictions found. <a href="{{ url_for('main.predict') }}">Make your first prediction!</a></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
